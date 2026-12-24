@@ -1,3 +1,11 @@
+1.21.1-111
+* Fixed Add Motion getting cancelled out or reverted(Kamefrede)
+* Fixed particles, keybind conflicts, tooltip wrapping, CAD bobbing and player attributes from other mods on Fabric (Kamefrede)
+* Fixed the Spell Programmer not being visible from behind (Kamefrede)
+* Fixed blocks dropping nothing when broken by armor or sword spells (Kamefrede)
+* Fixed the CAD Assembler accepting items that aren't CAD components (Kamefrede)
+* Fixed armor spells not being able to trigger the Detonation Sensor (Kamefrede)
+* Fixed Trick: Conjure Circle crashing when the caster has no CAD (Kamefrede)
 1.21.1-110
 * Added KubeJS support for NeoForge (Kamefrede)
 * Added support for datapacks to define cad component stats (Kamefrede)
@@ -105,7 +113,7 @@ r1.1-71
 *[API] Added generic redirection
 *[API] Move saved vectors to CAD data instead of Player data (WireSegal)
 r1.1-70
-*Fixed a crash that would happen sometimes when a player would delay a spell. (WireSegal) 
+*Fixed a crash that would happen sometimes when a player would delay a spell. (WireSegal)
 *Fixed the tutorial not working prperly again, hopefully. (WireSegal)
 r1.1-69
 *Nice.
@@ -233,14 +241,14 @@ r1.1-44
 r1.1-43
 *<b>Updated the mod to Minecraft 1.11.2.</b>
 r1.0-42
-*Complex mod blocks are now harvested properly and will drop their proper drops. 
+*Complex mod blocks are now harvested properly and will drop their proper drops.
 r1.0-41
 *Added a config option to disable the version checker. I have no idea why it wasn't there yet but I'm a dumb and apparently forgot to include it.
-*Fixed not being able to start psi due to it forcing you onto the load data menu without any data to load. 
+*Fixed not being able to start psi due to it forcing you onto the load data menu without any data to load.
 r1.0-40
 *CADs now handle block harvest tools and levels properly.
 *Pressing the X button when loading your old world data will no longer prevent you from loading your data for the rest of the session.
-*You can now load your Psi data from an old world after you make your first psidust. 
+*You can now load your Psi data from an old world after you make your first psidust.
 r1.0-39
 *Fixed the ARL dependency being in the wrong order, causing items to not load their models in some cases.
 r1.0-38
@@ -349,7 +357,7 @@ beta-19
 *Fixed a crash when using Constant: Wrapper and the constant value is 0.
 *Fixed Exosuit Leggings not working with Selector: Entity Motion.
 *Fixed Operator: Vector Multiply not having a proper description.
-*Fixed setting conjured blocks overriding values from conjured blocks already placed. 
+*Fixed setting conjured blocks overriding values from conjured blocks already placed.
 *Fixed the Exosuit Light Sensor not taking sky light in mind properly.
 *Fixed the Spell Programmer GUI not closing if you die or get too far.
 *Spell Circles now maintain the look vector of the caster when they cast the spell.
@@ -400,7 +408,7 @@ beta-15
 *Made Trick: Strength more expensive. Same curve as Regeneration and Resistance.
 *Moved Eidos Manipulation to level 24 to accomodate Exosuit Casting.
 *Projectiles now remember the context of when they were created (by a tool), so pieces like Selector: Block Broken will work on non Normal bullets.
-*Psimetal tools now only regen if you're above 50% Psi. 
+*Psimetal tools now only regen if you're above 50% Psi.
 *Raised level cap to 25.
 *Removed the "Psi Beta | Not Final" indicator from GUIs. The mod is still beta, but this doesn't need to be there any more as it's not as early.
 *Rewrote Alternative Casting a bit to accomodate for the new bullets.
@@ -418,7 +426,7 @@ beta-14
 *Fixed Eidos spells not working when the player is mounted.
 *Fixed the Black CAD colorizer having no recipe.
 *Fixed Trick: Add Motion being weird with negative directions.
-*Rebalanced the cost of Trick: Add Motion. 
+*Rebalanced the cost of Trick: Add Motion.
 *Right clicking a CAD onto a Spell Programmer sets the spell in the current selected bullet to be the spell in the programmer.
 *Trick: Blink no longer works downwards so it can't push you into blocks at your level if you look just slightly downwards.
 beta-13
