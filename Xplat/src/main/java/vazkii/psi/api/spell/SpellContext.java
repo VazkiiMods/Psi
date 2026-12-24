@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -85,6 +86,12 @@ public final class SpellContext {
 	public boolean customTargetSlot = false;
 	public Stack<Action> actions = null;
 	public Action currentAction = null;
+
+	/**
+	 * Identifies this cast to the client that predicted it, so that it can match the server's answer.
+	 * This is 0 when the client doesn't predict the cast's motion.
+	 */
+	public long predictionId = 0;
 
 	public boolean stopped = false;
 	public int delay = 0;
@@ -214,11 +221,11 @@ public final class SpellContext {
 	/**
 	 * Gets the tool to use for harvesting purposes.
 	 *
-	 * @return tool if it has tool classes, otherwise the caster's cad, otherwise raises exception
+	 * @return tool if it is a digging tool, otherwise the caster's cad, otherwise raises exception
 	 * @throws SpellRuntimeException NO_CAD
 	 */
 	public ItemStack getHarvestTool() throws SpellRuntimeException {
-		if(!tool.isEmpty()) { //TODO Armor
+		if(tool.getItem() instanceof DiggerItem) {
 			return tool;
 		}
 

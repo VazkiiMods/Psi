@@ -455,7 +455,7 @@ public class GuiProgrammer extends Screen {
 		}
 
 		if(!takingScreenshot && tooltip != null && !tooltip.isEmpty() && pieceAtCursor == null && mouseMoved) {
-			graphics.renderTooltip(getMinecraft().font, tooltip, Optional.empty(), mouseX, mouseY);
+			SpellPieceRenderer.renderWrappedTooltip(graphics, tooltip, mouseX, mouseY);
 		}
 		if(!takingScreenshot && pieceAtCursor != null && mouseMoved) {
 			if(tooltip != null && !tooltip.isEmpty()) {

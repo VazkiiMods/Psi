@@ -17,6 +17,7 @@ import vazkii.psi.api.spell.param.ParamNumber;
 import vazkii.psi.api.spell.param.ParamVector;
 import vazkii.psi.api.spell.piece.PieceTrick;
 import vazkii.psi.common.core.handler.AdditiveMotionHandler;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
 import vazkii.psi.common.spell.operator.entity.PieceOperatorEntityMotion;
 
 public class PieceTrickAddMotion extends PieceTrick implements IClientPredictable {
@@ -65,7 +66,7 @@ public class PieceTrickAddMotion extends PieceTrick implements IClientPredictabl
 		}
 
 		boolean predictionEligible = predicted && e == context.caster && context.focalPoint == context.caster;
-		AdditiveMotionHandler.addMotion(e, dir.x, dir.y, dir.z, predictionEligible);
+		AdditiveMotionHandler.addMotion(e, dir.x, dir.y, dir.z, predictionEligible ? context.predictionId : SpellPredictionIds.NONE);
 
 	}
 

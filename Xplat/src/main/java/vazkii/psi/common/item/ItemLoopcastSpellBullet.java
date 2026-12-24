@@ -35,6 +35,7 @@ public class ItemLoopcastSpellBullet extends ItemSpellBullet {
 			data.loopcastTime = 1;
 			data.loopcastAmount = 0;
 			data.loopcastFadeTime = 0;
+			data.loopcastPredictionId = context.predictionId;
 			context.cspell.safeExecute(context);
 			if(context.caster instanceof ServerPlayer) {
 				PsiPlayerDataSync.sendLoopcast((ServerPlayer) context.caster, data.loopcasting, data.loopcastHand);
@@ -53,6 +54,7 @@ public class ItemLoopcastSpellBullet extends ItemSpellBullet {
 			data.loopcastTime = 1;
 			data.loopcastAmount = 0;
 			data.loopcastFadeTime = 0;
+			data.loopcastPredictionId = context.predictionId;
 			context.cspell.safePredict(context);
 		}
 	}

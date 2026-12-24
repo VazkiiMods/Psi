@@ -8,6 +8,7 @@
  */
 package vazkii.psi.common.network;
 
+import vazkii.psi.common.network.message.MessageActionPrediction;
 import vazkii.psi.common.network.message.MessageAdditiveMotion;
 import vazkii.psi.common.network.message.MessageBlink;
 import vazkii.psi.common.network.message.MessageChangeControllerSlot;
@@ -19,10 +20,12 @@ import vazkii.psi.common.network.message.MessageFlashRingSync;
 import vazkii.psi.common.network.message.MessageLoopcastSync;
 import vazkii.psi.common.network.message.MessageParticleTrail;
 import vazkii.psi.common.network.message.MessagePsiOverflow;
+import vazkii.psi.common.network.message.MessageSensorPrediction;
 import vazkii.psi.common.network.message.MessageSpamlessChat;
 import vazkii.psi.common.network.message.MessageSpellError;
 import vazkii.psi.common.network.message.MessageSpellModified;
 import vazkii.psi.common.network.message.MessageTriggerJumpSpell;
+import vazkii.psi.common.network.message.MessageTriggerLeggingsSpell;
 import vazkii.psi.common.network.message.MessageVisualEffect;
 
 public final class PsiPackets {
@@ -42,11 +45,14 @@ public final class PsiPackets {
 		PsiNetwork.registerClientbound(MessageSpamlessChat.TYPE, MessageSpamlessChat.CODEC, MessageSpamlessChat::handle);
 		PsiNetwork.registerClientbound(MessageSpellError.TYPE, MessageSpellError.CODEC, MessageSpellError::handle);
 		PsiNetwork.registerClientbound(MessageVisualEffect.TYPE, MessageVisualEffect.CODEC, MessageVisualEffect::handle);
+		PsiNetwork.registerServerbound(MessageActionPrediction.TYPE, MessageActionPrediction.CODEC, MessageActionPrediction::handle);
 		PsiNetwork.registerServerbound(MessageChangeControllerSlot.TYPE, MessageChangeControllerSlot.CODEC, MessageChangeControllerSlot::handle);
 		PsiNetwork.registerServerbound(MessageChangeSocketableSlot.TYPE, MessageChangeSocketableSlot.CODEC, MessageChangeSocketableSlot::handle);
 		PsiNetwork.registerServerbound(MessageFlashRingSync.TYPE, MessageFlashRingSync.CODEC, MessageFlashRingSync::handle);
+		PsiNetwork.registerServerbound(MessageSensorPrediction.TYPE, MessageSensorPrediction.CODEC, MessageSensorPrediction::handle);
 		PsiNetwork.registerServerbound(MessageSpellModified.TYPE, MessageSpellModified.CODEC, MessageSpellModified::handle);
 		PsiNetwork.registerServerbound(MessageTriggerJumpSpell.TYPE, MessageTriggerJumpSpell.CODEC, MessageTriggerJumpSpell::handle);
+		PsiNetwork.registerServerbound(MessageTriggerLeggingsSpell.TYPE, MessageTriggerLeggingsSpell.CODEC, MessageTriggerLeggingsSpell::handle);
 	}
 
 }

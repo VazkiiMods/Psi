@@ -17,6 +17,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -48,6 +49,7 @@ import vazkii.psi.common.spell.PsiSpellCosts;
 
 import java.lang.ref.WeakReference;
 import java.util.*;
+import java.util.function.LongFunction;
 
 public class PlayerData implements IPlayerData {
 	public static final Codec<PlayerData> CODEC = CompoundTag.CODEC.xmap(PlayerData::fromTag, PlayerData::toTag);
@@ -64,6 +66,7 @@ public class PlayerData implements IPlayerData {
 	private static final String TAG_EIDOS_ANCHOR_TIME = "eidosAnchorTime";
 
 	private static final String TAG_CUSTOM_DATA = "customData";
+
 	// Eidos stuff
 	public final Stack<Vector3> eidosChangelog = new Stack<>();
 	public final List<Deduction> deductions = new ArrayList<>();
@@ -78,6 +81,8 @@ public class PlayerData implements IPlayerData {
 	public int loopcastTime = 1;
 	public int loopcastAmount = 0;
 	public int loopcastFadeTime = 0;
+	public long loopcastPredictionId = SpellPredictionIds.NONE;
+	public long actionPredictionId = SpellPredictionIds.NONE;
 	public long lastTriggeredDetonation;
 	public boolean overflowed = false;
 	public Vector3 eidosAnchor = new Vector3(0, 0, 0);
@@ -90,7 +95,7 @@ public class PlayerData implements IPlayerData {
 	public DimensionType lastDimension;
 	public boolean deductTick;
 	// Exosuit Event Stuff
-	private boolean lowLight, underwater, lowHp;
+	private final Map<String, PredictedSensor> sensors = new HashMap<>();
 	// Custom Data
 	private CompoundTag customData;
 
@@ -219,6 +224,7 @@ public class PlayerData implements IPlayerData {
 					Spell spell = spellContainer.getSpell();
 					SpellContext context = new SpellContext().setPlayer(player).setSpell(spell).setLoopcastIndex(loopcastAmount + 1);
 					context.castFrom = loopcastHand;
+					context.predictionId = SpellPredictionIds.forLoopcast(loopcastPredictionId, context.loopcastIndex);
 					if(context.isValid()) {
 						if(context.cspell.metadata.evaluateAgainst(cadStack)) {
 							int cost = PsiSpellCosts.realCost(cadStack, bullet, context.cspell.metadata.getStat(EnumSpellStat.COST));
@@ -241,6 +247,7 @@ public class PlayerData implements IPlayerData {
 								stopLoopcast();
 								break loopcast;
 							}
+							AdditiveMotionHandler.acknowledgePrediction(player, context.predictionId);
 							loopcastAmount++;
 						}
 					}
@@ -336,23 +343,9 @@ public class PlayerData implements IPlayerData {
 		BlockPos pos = player.blockPosition();
 		int light = player.getCommandSenderWorld().getLightEngine().getRawBrightness(pos, 0);
 
-		boolean lowLight = light == 0;
-		if(!this.lowLight && lowLight) {
-			PsiArmorEvent.post(new PsiArmorEvent(player, PsiArmorEvent.LOW_LIGHT));
-		}
-		this.lowLight = lowLight;
-
-		boolean underwater = player.isInWater();
-		if(!this.underwater && underwater) {
-			PsiArmorEvent.post(new PsiArmorEvent(player, PsiArmorEvent.UNDERWATER));
-		}
-		this.underwater = underwater;
-
-		boolean lowHp = player.getHealth() <= 6;
-		if(!this.lowHp && lowHp) {
-			PsiArmorEvent.post(new PsiArmorEvent(player, PsiArmorEvent.LOW_HP));
-		}
-		this.lowHp = lowHp;
+		tickSensor(player, PsiArmorEvent.LOW_LIGHT, light == 0);
+		tickSensor(player, PsiArmorEvent.UNDERWATER, player.isInWater());
+		tickSensor(player, PsiArmorEvent.LOW_HP, player.getHealth() <= 6);
 
 		List<Deduction> remove = new ArrayList<>();
 		for(Deduction d : deductions) {
@@ -399,6 +392,23 @@ public class PlayerData implements IPlayerData {
 				save();
 			}
 		}
+	}
+
+	public void tickSensor(Player player, String eventType, boolean active) {
+		sensors.computeIfAbsent(eventType, PredictedSensor::new).tick(player, active);
+	}
+
+	public void receiveSensorPrediction(Player player, String eventType, long predictionId) {
+		PredictedSensor sensor = sensors.get(eventType);
+		if(sensor != null) {
+			sensor.receivePrediction(player, predictionId);
+		} else {
+			AdditiveMotionHandler.acknowledgePrediction(player, predictionId);
+		}
+	}
+
+	public boolean holdSensorAnswer(long id, LongFunction<CustomPacketPayload> answer) {
+		return sensors.values().stream().anyMatch(sensor -> sensor.holdAnswer(id, answer));
 	}
 
 	public void stopLoopcast() {

@@ -20,8 +20,10 @@
     "client.AccessorRenderBuffers",
     "client.AccessorScreen",
     "client.MixinAbstractClientPlayer",
+    "client.MixinClientPacketListener",
     "client.MixinItemRenderer",
-    "client.MixinKeyboardHandler"
+    "client.MixinKeyboardHandler",
+    "client.MixinMultiPlayerGameMode"
   ],
   "injectors": {
     "defaultRequire": 1

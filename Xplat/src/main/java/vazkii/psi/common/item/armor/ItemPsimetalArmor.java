@@ -80,6 +80,7 @@ public class ItemPsimetalArmor extends ArmorItem implements IPsimetalTool, IPsiE
 				context.attackingEntity = event.attacker;
 				context.damageTaken = event.damage;
 				context.loopcastIndex = timesCast;
+				context.predictionId = event.predictionId;
 			}, (int) (data.calculateDamageDeduction((float) event.damage) * 0.75));
 
 			stack.set(ModDataComponents.TIMES_CAST.get(), timesCast + 1);

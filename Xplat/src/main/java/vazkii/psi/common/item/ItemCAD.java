@@ -25,7 +25,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -60,6 +59,7 @@ import vazkii.psi.common.core.handler.ContributorSpellCircleHandler;
 import vazkii.psi.common.core.handler.PlayerData;
 import vazkii.psi.common.core.handler.PsiPlayerData;
 import vazkii.psi.common.core.handler.PsiSoundHandler;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
 import vazkii.psi.common.core.handler.capability.CADData;
 import vazkii.psi.common.crafting.ModCraftingRecipes;
 import vazkii.psi.common.item.base.LegacyItemStacks;
@@ -408,15 +408,6 @@ public class ItemCAD extends Item implements ICAD {
 		return block == ModProgrammerBlock.BLOCK.get() ? ((BlockProgrammer) block).setSpell(worldIn, pos, playerIn, stack) : InteractionResult.PASS;
 	}
 
-	@Override
-	public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player player, @NotNull LivingEntity interactionTarget, @NotNull InteractionHand usedHand) {
-		if(player.isSecondaryUseActive()) {
-			return this.use(player.level(), player, usedHand).getResult();
-		}
-
-		return super.interactLivingEntity(stack, player, interactionTarget, usedHand);
-	}
-
 	@NotNull
 	@Override
 	public InteractionResultHolder<ItemStack> use(@NotNull Level worldIn, Player playerIn, @NotNull InteractionHand hand) {
@@ -432,7 +423,10 @@ public class ItemCAD extends Item implements ICAD {
 		ISocketable sockets = getSocketable(playerCad);
 
 		ItemStack bullet = sockets.getSelectedBullet();
-		boolean did = cast(worldIn, playerIn, data, bullet, itemStackIn, 40, 25, 0.5F, ctx -> ctx.castFrom = hand).isPresent();
+		boolean did = cast(worldIn, playerIn, data, bullet, itemStackIn, 40, 25, 0.5F, ctx -> {
+			ctx.castFrom = hand;
+			ctx.predictionId = SpellPredictionIds.forAction(playerIn);
+		}).isPresent();
 
 		if(!data.overflowed && bullet.isEmpty() && craft(playerCad, playerIn, null)) {
 			worldIn.playSound(null, playerIn.getX(), playerIn.getY(), playerIn.getZ(), PsiSoundHandler.cadShoot.get(), SoundSource.PLAYERS, 0.5F, (float) (0.5 + Math.random() * 0.5));

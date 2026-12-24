@@ -32,7 +32,7 @@ import vazkii.psi.mixin.client.AccessorAbstractTexture;
 // https://github.com/Vazkii/Botania/blob/1.15/src/main/java/vazkii/botania/client/fx/FXSparkle.java
 public class FXSparkle extends TextureSheetParticle {
 
-	private static final ParticleRenderType NORMAL_RENDER = new PsiParticleRenderType() {
+	public static final ParticleRenderType NORMAL_RENDER = new PsiParticleRenderType() {
 		private boolean previousBlur;
 		private boolean previousMipmap;
 

@@ -22,9 +22,10 @@ import org.jetbrains.annotations.Nullable;
 
 import vazkii.psi.api.PsiAPI;
 import vazkii.psi.api.cad.ISocketable;
+import vazkii.psi.api.spell.ISpellAcceptor;
 import vazkii.psi.api.spell.SpellContext;
-import vazkii.psi.common.core.handler.PlayerData;
 import vazkii.psi.common.core.handler.PsiPlayerData;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
 import vazkii.psi.common.item.ItemCAD;
 import vazkii.psi.common.item.base.ModDataComponents;
 
@@ -40,22 +41,34 @@ public class ItemPsimetalSword extends SwordItem implements IPsimetalTool {
 	public boolean hurtEnemy(@NotNull ItemStack itemstack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
 		super.hurtEnemy(itemstack, target, attacker);
 
-		if(IPsimetalTool.isEnabled(itemstack) && attacker instanceof Player player) {
-
-			PlayerData data = PsiPlayerData.get(player);
-			ItemStack playerCad = PsiAPI.getPlayerCAD(player);
-
-			if(!playerCad.isEmpty()) {
-				ItemStack bullet = ISocketable.socketable(itemstack).getSelectedBullet();
-				ItemCAD.cast(player.getCommandSenderWorld(), player, data, bullet, playerCad, 5, 10, 0.05F,
-						(SpellContext context) -> {
-							context.attackedEntity = target;
-							context.tool = itemstack;
-						});
-			}
+		if(attacker instanceof Player player) {
+			castOnHit(itemstack, target, player);
 		}
 
 		return true;
+	}
+
+	public void predictCastOnHit(ItemStack itemstack, LivingEntity target, Player player) {
+		boolean canHurt = target.isAlive() && target.isAttackable() && target.invulnerableTime <= 10;
+		boolean hasSpell = ISpellAcceptor.hasSpell(ISocketable.socketable(itemstack).getSelectedBullet());
+		if(canHurt && hasSpell) {
+			castOnHit(itemstack, target, player);
+		}
+	}
+
+	private static void castOnHit(ItemStack itemstack, LivingEntity target, Player player) {
+		ItemStack playerCad = PsiAPI.getPlayerCAD(player);
+		if(!IPsimetalTool.isEnabled(itemstack) || playerCad.isEmpty()) {
+			return;
+		}
+
+		ItemStack bullet = ISocketable.socketable(itemstack).getSelectedBullet();
+		ItemCAD.cast(player.getCommandSenderWorld(), player, PsiPlayerData.get(player), bullet, playerCad, 5, 10, 0.05F,
+				(SpellContext context) -> {
+					context.attackedEntity = target;
+					context.tool = itemstack;
+					context.predictionId = SpellPredictionIds.forAction(player);
+				});
 	}
 
 	@Override

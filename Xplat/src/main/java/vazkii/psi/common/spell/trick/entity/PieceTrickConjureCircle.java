@@ -56,7 +56,7 @@ public class PieceTrickConjureCircle extends PieceTrick {
 		double maxTimeAlive = this.getParamValueOrDefault(context, time, 100).doubleValue();
 
 		ItemStack cad = PsiAPI.getPlayerCAD(context.caster);
-		ItemStack colorizer = ((ICAD) cad.getItem()).getComponentInSlot(cad, EnumCADComponent.DYE);
+		ItemStack colorizer = cad.isEmpty() ? ItemStack.EMPTY : ((ICAD) cad.getItem()).getComponentInSlot(cad, EnumCADComponent.DYE);
 
 		EntitySpellCircle circle = new EntitySpellCircle(ModEntities.spellCircle.get(), context.caster.getCommandSenderWorld());
 		circle.setInfo(context.caster, colorizer, ItemStack.EMPTY);

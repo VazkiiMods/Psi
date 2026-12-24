@@ -10,6 +10,7 @@ package vazkii.psi.common.spell.operator.entity;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 
 import vazkii.psi.api.internal.Vector3;
@@ -42,6 +43,10 @@ public class PieceOperatorEntityLook extends PieceOperator {
 		}
 		if(e instanceof Projectile || e instanceof FallingBlockEntity) {
 			return new Vector3(e.getDeltaMovement());
+		}
+
+		if(e instanceof Player) {
+			return new Vector3(e.getLookAngle());
 		}
 
 		return new Vector3(e.getViewVector(1F));

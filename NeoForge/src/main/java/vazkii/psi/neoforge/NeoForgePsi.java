@@ -8,15 +8,18 @@
  */
 package vazkii.psi.neoforge;
 
+import net.minecraft.world.entity.EntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 
 import vazkii.psi.api.PsiAPI;
 import vazkii.psi.common.PsiBootstrap;
 import vazkii.psi.common.PsiCommonRuntime;
+import vazkii.psi.common.attribute.base.ModAttributes;
 import vazkii.psi.neoforge.client.NeoForgePsiClient;
 import vazkii.psi.neoforge.platform.NeoForgePsiPlatform;
 
@@ -30,6 +33,7 @@ public final class NeoForgePsi {
 		PsiCommonRuntime.prepare();
 		NeoForgeRecipeConditions.register(bus);
 		bus.addListener(this::commonSetup);
+		bus.addListener(this::addPlayerAttributes);
 		if(dist.isClient()) {
 			NeoForgePsiClient.initialize(bus);
 		}
@@ -37,6 +41,11 @@ public final class NeoForgePsi {
 
 	private void commonSetup(FMLCommonSetupEvent event) {
 		PsiCommonRuntime.initialize();
+	}
+
+	private void addPlayerAttributes(EntityAttributeModificationEvent event) {
+		event.add(EntityType.PLAYER, ModAttributes.TOTAL_PSI.holder());
+		event.add(EntityType.PLAYER, ModAttributes.REGEN.holder());
 	}
 
 }

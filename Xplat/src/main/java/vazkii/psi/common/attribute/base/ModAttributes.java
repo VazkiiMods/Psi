@@ -6,7 +6,6 @@ import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 
 import vazkii.psi.api.PsiAPI;
 import vazkii.psi.common.lib.LibAttributeNames;
-import vazkii.psi.common.platform.PsiAttributes;
 import vazkii.psi.common.registry.PsiRegistries;
 import vazkii.psi.common.registry.RegistryEntry;
 
@@ -33,7 +32,5 @@ public final class ModAttributes {
 
 	private ModAttributes() {}
 
-	public static void register() {
-		PsiAttributes.addToPlayer(TOTAL_PSI.holder(), REGEN.holder());
-	}
+	public static void register() {}
 }

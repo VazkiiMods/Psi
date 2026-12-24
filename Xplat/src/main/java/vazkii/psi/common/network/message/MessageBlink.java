@@ -20,11 +20,12 @@ import org.jetbrains.annotations.NotNull;
 
 import vazkii.psi.api.PsiAPI;
 import vazkii.psi.common.client.PsiClientRuntime;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
 
 /**
  * This is needed instead of a serverside position set to avoid jittering, especially under lag.
  */
-public record MessageBlink(double offX, double offY, double offZ, boolean predictionEligible) implements CustomPacketPayload {
+public record MessageBlink(double offX, double offY, double offZ, long predictionId) implements CustomPacketPayload {
 
 	public static final ResourceLocation ID = PsiAPI.location("message_blink");
 	public static final CustomPacketPayload.Type<MessageBlink> TYPE = new Type<>(ID);
@@ -33,7 +34,7 @@ public record MessageBlink(double offX, double offY, double offZ, boolean predic
 			ByteBufCodecs.DOUBLE, MessageBlink::offX,
 			ByteBufCodecs.DOUBLE, MessageBlink::offY,
 			ByteBufCodecs.DOUBLE, MessageBlink::offZ,
-			ByteBufCodecs.BOOL, MessageBlink::predictionEligible,
+			ByteBufCodecs.VAR_LONG, MessageBlink::predictionId,
 			MessageBlink::new);
 
 	@Override
@@ -43,8 +44,8 @@ public record MessageBlink(double offX, double offY, double offZ, boolean predic
 
 	public void handle(Player player) {
 		Vec3 offset = new Vec3(offX, offY, offZ);
-		if(predictionEligible) {
-			offset = PsiClientRuntime.reconcilePredictedBlink(offset);
+		if(predictionId != SpellPredictionIds.NONE) {
+			offset = PsiClientRuntime.reconcilePredictedBlink(predictionId, offset);
 		}
 		player.setPos(player.position().add(offset));
 	}

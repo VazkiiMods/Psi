@@ -163,7 +163,7 @@ public final class NeoForgePsiClient {
 	}
 
 	private static void addCadModels(ModelEvent.RegisterAdditional event) {
-		ClientModelHandler.additionalCadModels()
+		ClientModelHandler.additionalCadModels(Minecraft.getInstance().getResourceManager())
 				.forEach(model -> event.register(ModelResourceLocation.standalone(model)));
 	}
 

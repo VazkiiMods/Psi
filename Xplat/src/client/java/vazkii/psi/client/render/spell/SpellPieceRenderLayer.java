@@ -22,16 +22,28 @@ public final class SpellPieceRenderLayer {
 
 	public static RenderType get() {
 		if(layer == null) {
-			layer = RenderType.text(InventoryMenu.BLOCK_ATLAS);
+			layer = new DoubleSidedRenderType("psi:spell_piece", RenderType.text(InventoryMenu.BLOCK_ATLAS));
 		}
 		return layer;
 	}
 
 	public static RenderType programmer() {
 		if(programmer == null) {
-			programmer = RenderType.text(PsiAPI.location("textures/gui/programmer.png"));
+			programmer = new DoubleSidedRenderType("psi:programmer", RenderType.text(PsiAPI.location("textures/gui/programmer.png")));
 		}
 		return programmer;
+	}
+
+	private static final class DoubleSidedRenderType extends RenderType {
+		private DoubleSidedRenderType(String name, RenderType base) {
+			super(name, base.format(), base.mode(), base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(), () -> {
+				base.setupRenderState();
+				NO_CULL.setupRenderState();
+			}, () -> {
+				NO_CULL.clearRenderState();
+				base.clearRenderState();
+			});
+		}
 	}
 
 }

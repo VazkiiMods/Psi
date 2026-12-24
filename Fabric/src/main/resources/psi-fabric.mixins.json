@@ -5,9 +5,12 @@
   "package": "vazkii.psi.fabric.mixin",
   "mixins": [
     "MixinLivingEntityDamage",
-    "MixinPlayerAdvancements"
+    "MixinPlayerAdvancements",
+    "MixinPlayerAttributes",
+    "MixinReequipAnimation"
   ],
   "client": [
+    "client.MixinKeyMapping",
     "client.MixinParticleEngine"
   ],
   "injectors": {

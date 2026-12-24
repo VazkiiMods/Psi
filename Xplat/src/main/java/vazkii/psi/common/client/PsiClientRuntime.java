@@ -68,20 +68,28 @@ public final class PsiClientRuntime {
 		hooks.showRemainingItems(stack, count);
 	}
 
-	public static Vec3 reconcilePredictedMotion(Vec3 authoritativeMotion) {
-		return hooks.reconcilePredictedMotion(authoritativeMotion);
+	public static long nextPredictionId() {
+		return hooks.nextPredictionId();
 	}
 
-	public static void recordPredictedMotion(Vec3 motion) {
-		hooks.recordPredictedMotion(motion);
+	public static void undoPredictedLoopcasts() {
+		hooks.undoPredictedLoopcasts();
 	}
 
-	public static void recordPredictedBlink(Vec3 offset) {
-		hooks.recordPredictedBlink(offset);
+	public static Vec3 reconcilePredictedMotion(long predictionId, Vec3 authoritativeMotion) {
+		return hooks.reconcilePredictedMotion(predictionId, authoritativeMotion);
 	}
 
-	public static Vec3 reconcilePredictedBlink(Vec3 authoritativeOffset) {
-		return hooks.reconcilePredictedBlink(authoritativeOffset);
+	public static void recordPredictedMotion(long predictionId, Vec3 motion) {
+		hooks.recordPredictedMotion(predictionId, motion);
+	}
+
+	public static void recordPredictedBlink(long predictionId, Vec3 offset) {
+		hooks.recordPredictedBlink(predictionId, offset);
+	}
+
+	public static Vec3 reconcilePredictedBlink(long predictionId, Vec3 authoritativeOffset) {
+		return hooks.reconcilePredictedBlink(predictionId, authoritativeOffset);
 	}
 
 	public static void showSpamlessChat(Component message, int magic) {
@@ -125,15 +133,21 @@ public final class PsiClientRuntime {
 
 		default void showRemainingItems(ItemStack stack, int count) {}
 
-		default void recordPredictedMotion(Vec3 motion) {}
+		default long nextPredictionId() {
+			return 0;
+		}
 
-		default Vec3 reconcilePredictedMotion(Vec3 authoritativeMotion) {
+		default void undoPredictedLoopcasts() {}
+
+		default void recordPredictedMotion(long predictionId, Vec3 motion) {}
+
+		default Vec3 reconcilePredictedMotion(long predictionId, Vec3 authoritativeMotion) {
 			return authoritativeMotion;
 		}
 
-		default void recordPredictedBlink(Vec3 offset) {}
+		default void recordPredictedBlink(long predictionId, Vec3 offset) {}
 
-		default Vec3 reconcilePredictedBlink(Vec3 authoritativeOffset) {
+		default Vec3 reconcilePredictedBlink(long predictionId, Vec3 authoritativeOffset) {
 			return authoritativeOffset;
 		}
 
