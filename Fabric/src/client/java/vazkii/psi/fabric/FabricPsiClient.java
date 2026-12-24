@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.model.loading.v1.FabricBakedModelManager;
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.model.loading.v1.PreparableModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
@@ -68,6 +68,7 @@ import vazkii.psi.fabric.platform.FabricPsiNetworkService.ClientboundRegistratio
 import vazkii.psi.mixin.client.AccessorRenderBuffers;
 
 import java.util.SequencedMap;
+import java.util.concurrent.CompletableFuture;
 
 import static vazkii.psi.common.block.base.ModBlocks.containerCADAssembler;
 
@@ -127,7 +128,9 @@ public final class FabricPsiClient implements ClientModInitializer {
 	}
 
 	private static void registerModels() {
-		ModelLoadingPlugin.register(context -> context.addModels(ClientModelHandler.additionalCadModels()));
+		PreparableModelLoadingPlugin.register(
+				(resources, executor) -> CompletableFuture.supplyAsync(() -> ClientModelHandler.additionalCadModels(resources), executor),
+				(models, context) -> context.addModels(models));
 	}
 
 	private static void installRenderBuffers(RenderBuffers renderBuffers) {

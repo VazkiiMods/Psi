@@ -30,6 +30,7 @@ import vazkii.psi.api.event.PsiEvents;
 import vazkii.psi.api.exosuit.PsiArmorEvent;
 import vazkii.psi.api.spell.PieceGroupAdvancementComplete;
 import vazkii.psi.api.spell.SpellPieceGroup;
+import vazkii.psi.common.client.PsiClientRuntime;
 import vazkii.psi.common.network.PsiNetwork;
 import vazkii.psi.common.network.message.MessageTriggerJumpSpell;
 import vazkii.psi.common.platform.PsiPlayerDataSync;
@@ -80,10 +81,14 @@ public final class PlayerDataHandler {
 	}
 
 	public static void onPlayerLogin(ServerPlayer player) {
+		syncData(player);
+		postAdvancementUnlocks(player, get(player)::hasAdvancement);
+	}
+
+	public static void syncData(ServerPlayer player) {
 		CompoundTag dataTag = new CompoundTag();
 		get(player).writeToNBT(dataTag);
 		PsiPlayerDataSync.sendFull(player, dataTag);
-		postAdvancementUnlocks(player, get(player)::hasAdvancement);
 	}
 
 	public static void onAdvancementCompleted(ServerPlayer player, ResourceLocation advancement) {
@@ -107,12 +112,14 @@ public final class PlayerDataHandler {
 
 	public static void onEntityJump(Player player) {
 		if(player.level().isClientSide && !player.isSpectator()) {
-			PsiArmorEvent.post(new PsiArmorEvent(player, PsiArmorEvent.JUMP));
-			PsiNetwork.sendToServer(new MessageTriggerJumpSpell());
+			long predictionId = PsiClientRuntime.nextPredictionId();
+			PsiArmorEvent.post(new PsiArmorEvent(player, PsiArmorEvent.JUMP, predictionId));
+			PsiNetwork.sendToServer(new MessageTriggerJumpSpell(predictionId));
 		}
 	}
 
-	public static void onChangeDimension(Player player) {
+	public static void onChangeDimension(ServerPlayer player) {
 		get(player).eidosChangelog.clear();
+		syncData(player);
 	}
 }

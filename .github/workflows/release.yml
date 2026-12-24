@@ -93,14 +93,16 @@ jobs:
 
       - name: Sign jars
         env:
-          SIGNING_KEY: ${{ secrets.VIOLET_MOON_SIGNING_KEY }}
+          SIGNING_KEY: ${{ secrets.VIOLET_MOON_SIGNING_KEY_20261207 }}
         if: ${{ env.SIGNING_KEY != '' }}
         run: |
-          echo "${SIGNING_KEY}" | gpg --import -
-          gpg --local-user "Violet Moon Signing Key" --armor \
-            --detach-sign "${{ steps.release.outputs.fabric_jar }}"
-          gpg --local-user "Violet Moon Signing Key" --armor \
-            --detach-sign "${{ steps.release.outputs.neoforge_jar }}"
+          mkdir -p ~/.minisign
+          echo "${SIGNING_KEY}" > ~/.minisign/minisign2.key
+          # TODO: Once minisign 2.0+ is packaged in Ubuntu, replace this with an apt install
+          curl -L https://github.com/jedisct1/minisign/releases/download/2.0.1/minisign-2.0.1-linux.tar.gz | tar xzf -
+          minisign-linux/x86_64/minisign -S -t "Psi Fabric Commit ${GITHUB_SHA}" -m "${{ steps.release.outputs.fabric_jar }}"
+          minisign-linux/x86_64/minisign -S -t "Psi NeoForge Commit ${GITHUB_SHA}" -m "${{ steps.release.outputs.neoforge_jar }}"
+          rm -r ~/.minisign
 
       - name: Publish Fabric
         uses: Kir-Antipov/mc-publish@v3.3.1
@@ -156,9 +158,9 @@ jobs:
           make_latest: ${{ inputs.release_type == 'release' }}
           files: |
             ${{ steps.release.outputs.fabric_jar }}
-            ${{ steps.release.outputs.fabric_jar }}.asc
+            ${{ steps.release.outputs.fabric_jar }}.minisig2
             ${{ steps.release.outputs.neoforge_jar }}
-            ${{ steps.release.outputs.neoforge_jar }}.asc
+            ${{ steps.release.outputs.neoforge_jar }}.minisig2
 
       - name: Stop Gradle
         if: always()

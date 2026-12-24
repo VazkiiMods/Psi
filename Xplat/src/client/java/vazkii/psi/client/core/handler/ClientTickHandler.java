@@ -11,9 +11,7 @@ package vazkii.psi.client.core.handler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
-import vazkii.psi.api.exosuit.PsiArmorEvent;
-import vazkii.psi.common.network.PsiNetwork;
-import vazkii.psi.common.network.message.MessageTriggerJumpSpell;
+import vazkii.psi.common.core.handler.PlayerDataHandler;
 
 public class ClientTickHandler {
 
@@ -40,8 +38,7 @@ public class ClientTickHandler {
 		boolean pressed = mc.options.keyJump.consumeClick();
 
 		if(mc.player != null && pressed && (!lastJumpKeyState && !mc.player.onGround())) {
-			PsiArmorEvent.post(new PsiArmorEvent(mc.player, PsiArmorEvent.JUMP));
-			PsiNetwork.sendToServer(new MessageTriggerJumpSpell());
+			PlayerDataHandler.onEntityJump(mc.player);
 		}
 
 		lastJumpKeyState = pressed;

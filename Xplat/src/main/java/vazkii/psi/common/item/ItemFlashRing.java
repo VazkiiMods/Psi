@@ -26,6 +26,7 @@ import vazkii.psi.api.spell.SpellContext;
 import vazkii.psi.common.client.PsiClientRuntime;
 import vazkii.psi.common.core.handler.PlayerData;
 import vazkii.psi.common.core.handler.PsiPlayerData;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
 import vazkii.psi.common.item.base.ModDataComponents;
 
 import java.util.ArrayList;
@@ -102,7 +103,10 @@ public class ItemFlashRing extends Item implements FlashRingSpellTarget {
 				return new InteractionResultHolder<>(InteractionResult.PASS, held);
 			}
 
-			boolean casted = ItemCAD.cast(level, player, data, held, cad, 100, 25, 0.5f, ctx -> ctx.castFrom = usedHand).isPresent();
+			boolean casted = ItemCAD.cast(level, player, data, held, cad, 100, 25, 0.5f, ctx -> {
+				ctx.castFrom = usedHand;
+				ctx.predictionId = SpellPredictionIds.forAction(player);
+			}).isPresent();
 
 			return new InteractionResultHolder<>(casted ? InteractionResult.SUCCESS : InteractionResult.PASS, held);
 		}

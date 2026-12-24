@@ -11,7 +11,9 @@ package vazkii.psi.client.model;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
 
 import vazkii.psi.api.PsiAPI;
@@ -25,6 +27,7 @@ import vazkii.psi.common.lib.LibItemNames;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 public final class ClientModelHandler {
 	private static final List<ResourceLocation> ADDITIONAL_CAD_MODELS = List.of(
@@ -34,12 +37,15 @@ public final class ClientModelHandler {
 			model(LibItemNames.CAD_EBONY_PSIMETAL),
 			model(LibItemNames.CAD_IVORY_PSIMETAL),
 			model(LibItemNames.CAD_CREATIVE));
+	private static final FileToIdConverter CUSTOM_CAD_MODELS = FileToIdConverter.json("models/item/cad");
 	private static Function<ResourceLocation, BakedModel> cadModelLookup;
 
 	private ClientModelHandler() {}
 
-	public static List<ResourceLocation> additionalCadModels() {
-		return ADDITIONAL_CAD_MODELS;
+	public static List<ResourceLocation> additionalCadModels(ResourceManager resources) {
+		Stream<ResourceLocation> customModels = CUSTOM_CAD_MODELS.listMatchingResources(resources).keySet().stream()
+				.map(file -> CUSTOM_CAD_MODELS.fileToId(file).withPrefix("item/cad/"));
+		return Stream.concat(ADDITIONAL_CAD_MODELS.stream(), customModels).toList();
 	}
 
 	public static void installCadModelLookup(Function<ResourceLocation, BakedModel> lookup) {

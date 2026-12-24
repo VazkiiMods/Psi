@@ -21,8 +21,10 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import vazkii.psi.api.PsiAPI;
+import vazkii.psi.common.client.PsiClientRuntime;
 import vazkii.psi.common.core.handler.PlayerData;
 import vazkii.psi.common.core.handler.PsiPlayerData;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
 
 public record MessageLoopcastSync(int entityId, byte loopcastState) implements CustomPacketPayload {
 
@@ -49,6 +51,9 @@ public record MessageLoopcastSync(int entityId, byte loopcastState) implements C
 
 		Level world = clientPlayer.level();
 		Entity entity = clientPlayer.getId() == entityId ? clientPlayer : world.getEntity(entityId);
+		if(entity == clientPlayer && !isLoopcasting) {
+			PsiClientRuntime.undoPredictedLoopcasts();
+		}
 		if(entity instanceof Player player) {
 			PlayerData data = PsiPlayerData.get(player);
 			if(data.loopcasting != isLoopcasting || data.loopcastHand != loopcastHand) {
@@ -56,6 +61,7 @@ public record MessageLoopcastSync(int entityId, byte loopcastState) implements C
 				data.loopcastTime = 1;
 				data.loopcastAmount = 0;
 				data.loopcastFadeTime = isLoopcasting ? 0 : 5;
+				data.loopcastPredictionId = SpellPredictionIds.NONE;
 			}
 			data.loopcasting = isLoopcasting;
 			data.loopcastHand = loopcastHand;

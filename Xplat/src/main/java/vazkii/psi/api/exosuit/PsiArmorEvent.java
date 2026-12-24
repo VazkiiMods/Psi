@@ -14,6 +14,9 @@ import net.minecraft.world.entity.player.Player;
 import vazkii.psi.api.event.PsiEvent;
 import vazkii.psi.api.event.PsiEvents;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class PsiArmorEvent extends PsiEvent {
 
 	// DO NOT FIRE AN EVENT WITH THIS
@@ -29,22 +32,32 @@ public class PsiArmorEvent extends PsiEvent {
 	public static final String LOW_HP = "psi.event.low_hp";
 	public static final String DETONATE = "psi.event.spell_detonate";
 
-	private static boolean posting = false;
+	private static final ThreadLocal<Set<String>> POSTING = ThreadLocal.withInitial(HashSet::new);
 
 	private final Player player;
 	public final String type;
 	public final double damage;
 	public final LivingEntity attacker;
+	public final long predictionId;
 
 	public PsiArmorEvent(Player player, String type) {
 		this(player, type, 0, null);
 	}
 
+	public PsiArmorEvent(Player player, String type, long predictionId) {
+		this(player, type, 0, null, predictionId);
+	}
+
 	public PsiArmorEvent(Player player, String type, double damage, LivingEntity attacker) {
+		this(player, type, damage, attacker, 0);
+	}
+
+	private PsiArmorEvent(Player player, String type, double damage, LivingEntity attacker, long predictionId) {
 		this.player = player;
 		this.type = type;
 		this.damage = damage;
 		this.attacker = attacker;
+		this.predictionId = predictionId;
 
 		if(type.equals(NONE)) {
 			throw new IllegalArgumentException("Can't you read?");
@@ -60,13 +73,15 @@ public class PsiArmorEvent extends PsiEvent {
 	}
 
 	public static void post(PsiArmorEvent event) {
-		if(!posting) {
-			try {
-				posting = true;
-				PsiEvents.post(event);
-			} finally {
-				posting = false;
-			}
+		Set<String> posting = POSTING.get();
+		if(!posting.add(event.type)) {
+			return;
+		}
+
+		try {
+			PsiEvents.post(event);
+		} finally {
+			posting.remove(event.type);
 		}
 	}
 

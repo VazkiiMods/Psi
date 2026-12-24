@@ -55,6 +55,19 @@ allprojects {
 	}
 }
 
+subprojects {
+	pluginManager.withPlugin('maven-publish') {
+		publishing {
+			repositories {
+				maven {
+					name = 'localMaven'
+					url = "file://${System.getenv('local_maven')}"
+				}
+			}
+		}
+	}
+}
+
 tasks.named('wrapper', Wrapper).configure {
 	distributionType = Wrapper.DistributionType.BIN
 }

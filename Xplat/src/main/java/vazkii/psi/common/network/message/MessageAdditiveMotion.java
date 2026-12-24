@@ -22,9 +22,10 @@ import org.jetbrains.annotations.NotNull;
 
 import vazkii.psi.api.PsiAPI;
 import vazkii.psi.common.client.PsiClientRuntime;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
 
 public record MessageAdditiveMotion(int entityID, double motionX, double motionY,
-		double motionZ, boolean predictionEligible) implements CustomPacketPayload {
+		double motionZ, long predictionId) implements CustomPacketPayload {
 
 	public static final ResourceLocation ID = PsiAPI.location("message_additive_motion");
 	public static final CustomPacketPayload.Type<MessageAdditiveMotion> TYPE = new Type<>(ID);
@@ -34,7 +35,7 @@ public record MessageAdditiveMotion(int entityID, double motionX, double motionY
 			ByteBufCodecs.DOUBLE, MessageAdditiveMotion::motionX,
 			ByteBufCodecs.DOUBLE, MessageAdditiveMotion::motionY,
 			ByteBufCodecs.DOUBLE, MessageAdditiveMotion::motionZ,
-			ByteBufCodecs.BOOL, MessageAdditiveMotion::predictionEligible,
+			ByteBufCodecs.VAR_LONG, MessageAdditiveMotion::predictionId,
 			MessageAdditiveMotion::new);
 
 	@Override
@@ -47,8 +48,8 @@ public record MessageAdditiveMotion(int entityID, double motionX, double motionY
 		Entity entity = world.getEntity(entityID);
 		if(entity != null) {
 			Vec3 motion = new Vec3(motionX, motionY, motionZ);
-			if(predictionEligible) {
-				motion = PsiClientRuntime.reconcilePredictedMotion(motion);
+			if(predictionId != SpellPredictionIds.NONE) {
+				motion = PsiClientRuntime.reconcilePredictedMotion(predictionId, motion);
 			}
 			entity.setDeltaMovement(entity.getDeltaMovement().add(motion));
 		}

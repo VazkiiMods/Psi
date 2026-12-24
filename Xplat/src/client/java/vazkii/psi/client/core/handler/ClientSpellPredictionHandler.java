@@ -9,60 +9,80 @@
 package vazkii.psi.client.core.handler;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
+
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public final class ClientSpellPredictionHandler {
 
-	private static final int MAX_PREDICTION_AGE = 100;
-	private static final Deque<Prediction> predictedMotion = new ArrayDeque<>();
-	private static final Deque<Prediction> predictedBlinks = new ArrayDeque<>();
+	private static final Map<Long, Vec3> predictedMotion = new HashMap<>();
+	private static final Map<Long, Vec3> predictedBlinks = new HashMap<>();
+	private static WeakReference<LocalPlayer> owner = new WeakReference<>(null);
+	private static int lastId;
 
 	private ClientSpellPredictionHandler() {}
 
-	public static void recordMotion(Vec3 motion) {
-		record(predictedMotion, motion);
+	public static long nextId() {
+		return (long) ++lastId << Integer.SIZE;
 	}
 
-	public static Vec3 reconcileMotion(Vec3 authoritativeMotion) {
-		return reconcile(predictedMotion, authoritativeMotion);
+	public static void recordMotion(long id, Vec3 motion) {
+		clearIfPlayerChanged();
+		predictedMotion.merge(id, motion, Vec3::add);
 	}
 
-	public static void recordBlink(Vec3 offset) {
-		record(predictedBlinks, offset);
+	public static Vec3 reconcileMotion(long id, Vec3 authoritativeMotion) {
+		undoBlink(id);
+		return authoritativeMotion.subtract(takePrediction(predictedMotion, id));
 	}
 
-	public static Vec3 reconcileBlink(Vec3 authoritativeOffset) {
-		return reconcile(predictedBlinks, authoritativeOffset);
+	public static void recordBlink(long id, Vec3 offset) {
+		clearIfPlayerChanged();
+		predictedBlinks.merge(id, offset, Vec3::add);
 	}
 
-	private static void record(Deque<Prediction> predictions, Vec3 value) {
-		int tick = currentTick();
-		Prediction previous = predictions.peekLast();
-		if(previous != null && previous.tick == tick) {
-			predictions.removeLast();
-			value = previous.value.add(value);
+	public static Vec3 reconcileBlink(long id, Vec3 authoritativeOffset) {
+		return authoritativeOffset.subtract(takePrediction(predictedBlinks, id));
+	}
+
+	public static void onTeleported() {
+		predictedBlinks.clear();
+	}
+
+	public static void undoLoopcasts() {
+		for(long id : List.copyOf(predictedMotion.keySet())) {
+			if(SpellPredictionIds.isLoopcast(id)) {
+				Vec3 motion = takePrediction(predictedMotion, id);
+				Minecraft.getInstance().player.push(motion.reverse());
+			}
 		}
-		predictions.addLast(new Prediction(tick, value));
+		List.copyOf(predictedBlinks.keySet()).stream().filter(SpellPredictionIds::isLoopcast).forEach(ClientSpellPredictionHandler::undoBlink);
 	}
 
-	private static Vec3 reconcile(Deque<Prediction> predictions, Vec3 authoritativeValue) {
-		int oldestTick = currentTick() - MAX_PREDICTION_AGE;
-		while(!predictions.isEmpty() && predictions.peekFirst().tick < oldestTick) {
-			predictions.removeFirst();
+	private static void undoBlink(long id) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		player.setPos(player.position().subtract(takePrediction(predictedBlinks, id)));
+	}
+
+	private static Vec3 takePrediction(Map<Long, Vec3> predictions, long id) {
+		clearIfPlayerChanged();
+		Vec3 prediction = predictions.remove(id);
+		return prediction == null ? Vec3.ZERO : prediction;
+	}
+
+	private static void clearIfPlayerChanged() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if(player != owner.get()) {
+			owner = new WeakReference<>(player);
+			predictedMotion.clear();
+			predictedBlinks.clear();
 		}
-
-		Prediction prediction = predictions.pollFirst();
-		return prediction == null ? authoritativeValue : authoritativeValue.subtract(prediction.value);
-	}
-
-	private static int currentTick() {
-		return Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.tickCount;
-	}
-
-	private record Prediction(int tick, Vec3 value) {
 	}
 
 }

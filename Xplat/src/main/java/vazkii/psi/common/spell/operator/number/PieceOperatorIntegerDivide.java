@@ -36,7 +36,7 @@ public class PieceOperatorIntegerDivide extends PieceOperatorNumberOrVector {
 	@Override
 	protected NumberOrVector compute(SpellContext context) throws SpellRuntimeException {
 		NumberOrVector.BinaryOp op = (a, b) -> {
-			if(b == 0 || (int) b == 0) {
+			if(b == 0) {
 				throw new SpellRuntimeException(SpellRuntimeException.DIVIDE_BY_ZERO);
 			}
 

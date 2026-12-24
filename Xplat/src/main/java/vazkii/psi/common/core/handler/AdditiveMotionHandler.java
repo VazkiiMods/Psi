@@ -8,10 +8,12 @@
  */
 package vazkii.psi.common.core.handler;
 
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,57 +22,75 @@ import vazkii.psi.common.network.PsiNetwork;
 import vazkii.psi.common.network.message.MessageAdditiveMotion;
 import vazkii.psi.mixin.AccessorServerGamePacketListenerImpl;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.LongFunction;
 
 public class AdditiveMotionHandler {
 	private static final Map<Entity, MotionUpdate> toUpdate = new WeakHashMap<>();
 
 	public static void addMotion(Entity entity, double x, double y, double z) {
-		addMotion(entity, x, y, z, false);
+		addMotion(entity, x, y, z, SpellPredictionIds.NONE);
 	}
 
-	public static void addMotion(Entity entity, double x, double y, double z, boolean predictionEligible) {
+	public static void addMotion(Entity entity, double x, double y, double z, long predictionId) {
 		if(x == 0 && y == 0 && z == 0) {
 			return;
 		}
 		Vec3 motion = new Vec3(x, y, z);
 		if(entity.level().isClientSide) {
-			if(predictionEligible) {
+			if(predictionId != SpellPredictionIds.NONE) {
 				entity.push(x, y, z);
-				PsiClientRuntime.recordPredictedMotion(motion);
+				PsiClientRuntime.recordPredictedMotion(predictionId, motion);
 			}
 		} else {
-			MotionUpdate update = toUpdate.getOrDefault(entity, MotionUpdate.EMPTY);
-			toUpdate.put(entity, update.add(motion, predictionEligible));
+			toUpdate.computeIfAbsent(entity, key -> new MotionUpdate()).add(motion, predictionId);
+		}
+	}
+
+	public static void acknowledgePrediction(Player player, long predictionId) {
+		if(!player.level().isClientSide && predictionId != SpellPredictionIds.NONE) {
+			toUpdate.computeIfAbsent(player, key -> new MotionUpdate()).add(Vec3.ZERO, predictionId);
+		}
+	}
+
+	public static void answerPrediction(ServerPlayer player, long predictionId, LongFunction<CustomPacketPayload> answer) {
+		if(!SpellPredictionIds.isProvisional(predictionId)) {
+			PsiNetwork.sendToPlayer(player, answer.apply(predictionId));
+		} else if(!PsiPlayerData.get(player).holdSensorAnswer(predictionId, answer)) {
+			PsiNetwork.sendToPlayer(player, answer.apply(SpellPredictionIds.NONE));
 		}
 	}
 
 	public static void onLevelTick(Level level) {
 		if(!level.isClientSide()) {
 			for(Entity entity : toUpdate.keySet()) {
-				if(!entity.hurtMarked) { // Allow velocity change packets to take priority.
-					MotionUpdate update = toUpdate.get(entity);
-					if(update != null) { // Edge case where the entity expired in the ms between calls
-						Vec3 total = update.predicted.add(update.unpredicted);
-						//We want a player's motion to be handled client-side to ensure movement consistency
-						//Otherwise it feels jerky.
-						if(entity instanceof ServerPlayer player) {
-							reduceAboveGroundTicks(player, entity);
-							if(!update.predicted.equals(Vec3.ZERO)) {
-								PsiNetwork.sendToPlayer(player, new MessageAdditiveMotion(entity.getId(), update.predicted.x, update.predicted.y, update.predicted.z, true));
-							}
-							if(!update.unpredicted.equals(Vec3.ZERO)) {
-								PsiNetwork.sendToPlayer(player, new MessageAdditiveMotion(entity.getId(), update.unpredicted.x, update.unpredicted.y, update.unpredicted.z, false));
-							}
-							reduceAboveGroundTicks(player, entity);
-						} else {
-							entity.push(total.x, total.y, total.z);
-						}
-						if(entity.level() instanceof ServerLevel) {
-							PsiNetwork.sendToPlayersTracking(entity, new MessageAdditiveMotion(entity.getId(), total.x, total.y, total.z, false));
-						}
+				MotionUpdate update = toUpdate.get(entity);
+				if(update == null) { // Edge case where the entity expired in the ms between calls
+					continue;
+				}
 
+				if(entity instanceof ServerPlayer player) {
+					update.predicted.forEach((predictionId, motion) -> answerPrediction(player, predictionId,
+							id -> new MessageAdditiveMotion(entity.getId(), motion.x, motion.y, motion.z, id)));
+				}
+
+				Vec3 total = update.total();
+				if(!entity.hurtMarked && !total.equals(Vec3.ZERO)) { // Allow velocity change packets to take priority.
+					//We want a player's motion to be handled client-side to ensure movement consistency
+					//Otherwise it feels jerky.
+					if(entity instanceof ServerPlayer player) {
+						reduceAboveGroundTicks(player, entity);
+						if(!update.unpredicted.equals(Vec3.ZERO)) {
+							PsiNetwork.sendToPlayer(player, new MessageAdditiveMotion(entity.getId(), update.unpredicted.x, update.unpredicted.y, update.unpredicted.z, SpellPredictionIds.NONE));
+						}
+						reduceAboveGroundTicks(player, entity);
+					} else {
+						entity.push(total.x, total.y, total.z);
+					}
+					if(entity.level() instanceof ServerLevel) {
+						PsiNetwork.sendToPlayersTracking(entity, new MessageAdditiveMotion(entity.getId(), total.x, total.y, total.z, SpellPredictionIds.NONE));
 					}
 				}
 			}
@@ -100,13 +120,20 @@ public class AdditiveMotionHandler {
 		}
 	}
 
-	private record MotionUpdate(Vec3 predicted, Vec3 unpredicted) {
-		private static final MotionUpdate EMPTY = new MotionUpdate(Vec3.ZERO, Vec3.ZERO);
+	private static final class MotionUpdate {
+		private final Map<Long, Vec3> predicted = new LinkedHashMap<>();
+		private Vec3 unpredicted = Vec3.ZERO;
 
-		private MotionUpdate add(Vec3 motion, boolean predictionEligible) {
-			return predictionEligible
-					? new MotionUpdate(predicted.add(motion), unpredicted)
-					: new MotionUpdate(predicted, unpredicted.add(motion));
+		private void add(Vec3 motion, long predictionId) {
+			if(predictionId == SpellPredictionIds.NONE) {
+				unpredicted = unpredicted.add(motion);
+			} else {
+				predicted.merge(predictionId, motion, Vec3::add);
+			}
+		}
+
+		private Vec3 total() {
+			return predicted.values().stream().reduce(unpredicted, Vec3::add);
 		}
 	}
 

@@ -25,6 +25,7 @@ import vazkii.psi.api.cad.ISocketable;
 import vazkii.psi.api.spell.SpellContext;
 import vazkii.psi.common.core.handler.PlayerData;
 import vazkii.psi.common.core.handler.PsiPlayerData;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
 import vazkii.psi.common.item.ItemCAD;
 import vazkii.psi.common.item.base.ModDataComponents;
 import vazkii.psi.common.spell.trick.block.PieceTrickBreakBlock;
@@ -84,6 +85,7 @@ public interface IPsimetalTool {
 			ItemStack bullet = sockets.getSelectedBullet();
 			ItemCAD.cast(player.getCommandSenderWorld(), player, data, bullet, playerCad, 5, 10, 0.05F, (SpellContext context) -> {
 				context.tool = itemstack;
+				context.predictionId = SpellPredictionIds.forAction(player);
 				context.positionBroken = raytraceFromEntity(player.getCommandSenderWorld(), player, ClipContext.Fluid.NONE, player.getAttributes().getValue(Attributes.BLOCK_INTERACTION_RANGE));
 			});
 		}

@@ -68,11 +68,11 @@ public class ContainerCADAssembler extends AbstractContainerMenu {
 		addSlot(new SlotCADOutput(output, assembler, 120, 35));
 
 		cadComponentStart = slots.size();
-		addSlot(new Slot(assemblerInv, EnumCADComponent.ASSEMBLY.ordinal() + 1, 120, 91));
-		addSlot(new Slot(assemblerInv, EnumCADComponent.CORE.ordinal() + 1, 100, 91));
-		addSlot(new Slot(assemblerInv, EnumCADComponent.SOCKET.ordinal() + 1, 140, 91));
-		addSlot(new Slot(assemblerInv, EnumCADComponent.BATTERY.ordinal() + 1, 110, 111));
-		addSlot(new Slot(assemblerInv, EnumCADComponent.DYE.ordinal() + 1, 130, 111));
+		addSlot(new ValidatorSlot(assemblerInv, EnumCADComponent.ASSEMBLY.ordinal() + 1, 120, 91));
+		addSlot(new ValidatorSlot(assemblerInv, EnumCADComponent.CORE.ordinal() + 1, 100, 91));
+		addSlot(new ValidatorSlot(assemblerInv, EnumCADComponent.SOCKET.ordinal() + 1, 140, 91));
+		addSlot(new ValidatorSlot(assemblerInv, EnumCADComponent.BATTERY.ordinal() + 1, 110, 111));
+		addSlot(new ValidatorSlot(assemblerInv, EnumCADComponent.DYE.ordinal() + 1, 130, 111));
 
 		socketableStart = slots.size();
 		addSlot(new SlotSocketable(assemblerInv, bullets, 0, 35, 21));

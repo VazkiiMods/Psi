@@ -36,6 +36,10 @@ import java.util.Optional;
  * Only stats whose {@link EnumCADStat#getSourceType() source type} matches {@code type}
  * are accepted. {@code model} is optional and assembly-only; {@code color} is required
  * and dye-only, given as a {@code #RRGGBB} string or a packed RGB int.
+ *
+ * <p>
+ * Custom models must be in a resource pack at {@code assets/<ns>/models/item/cad/<path>.json},
+ * and are referenced as {@code <ns>:item/cad/<path>}. Custom models anywhere else are not loaded.
  */
 public record CADComponentDefinition(EnumCADComponent type, Map<EnumCADStat, Integer> stats,
 		Optional<ResourceLocation> model, Optional<Integer> color) {

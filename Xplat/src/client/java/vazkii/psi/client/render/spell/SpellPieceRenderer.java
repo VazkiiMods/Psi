@@ -21,6 +21,7 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.InventoryMenu;
 
 import org.joml.Matrix4f;
@@ -35,6 +36,7 @@ import vazkii.psi.common.spell.other.PieceConnector;
 import vazkii.psi.common.spell.other.PieceCrossConnector;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 public final class SpellPieceRenderer {
 
@@ -287,16 +289,29 @@ public final class SpellPieceRenderer {
 	public static void drawTooltip(
 			GuiGraphics graphics, int x, int y, List<Component> tooltip, Screen screen) {
 		if(!tooltip.isEmpty()) {
-			graphics.renderTooltip(Minecraft.getInstance().font, tooltip, java.util.Optional.empty(), x, y);
+			renderWrappedTooltip(graphics, tooltip, x, y);
 		}
 	}
 
 	public static void drawCommentText(
 			GuiGraphics graphics, int x, int y, List<Component> comment, Screen screen) {
 		if(!comment.isEmpty()) {
-			graphics.renderTooltip(Minecraft.getInstance().font, comment, java.util.Optional.empty(),
-					x, y - 9 - comment.size() * 10);
+			renderWrappedTooltip(graphics, comment, x, y - 9 - comment.size() * 10);
 		}
+	}
+
+	public static void renderWrappedTooltip(GuiGraphics graphics, List<Component> tooltip, int x, int y) {
+		Font font = Minecraft.getInstance().font;
+		int textWidth = tooltip.stream().mapToInt(font::width).max().orElse(0);
+		boolean fitsRight = x + 12 + textWidth + 4 <= graphics.guiWidth();
+		boolean fitsLeft = x - 16 - textWidth >= 4;
+		int spaceBesideCursor = x > graphics.guiWidth() / 2 ? x - 20 : graphics.guiWidth() - 16 - x;
+		int wrapWidth = fitsRight || fitsLeft ? textWidth : spaceBesideCursor;
+
+		List<FormattedCharSequence> lines = tooltip.stream()
+				.flatMap(line -> line.getString().isEmpty() ? Stream.of(line.getVisualOrderText()) : font.split(line, wrapWidth).stream())
+				.toList();
+		graphics.renderTooltip(font, lines, x, y);
 	}
 
 	private static void vertex(VertexConsumer buffer, Matrix4f matrix, float x, float y, float u, float v,

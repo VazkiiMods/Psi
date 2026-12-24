@@ -104,23 +104,33 @@ public final class PsiClientHooks implements PsiClientRuntime.Hooks {
 	}
 
 	@Override
-	public void recordPredictedMotion(Vec3 motion) {
-		ClientSpellPredictionHandler.recordMotion(motion);
+	public long nextPredictionId() {
+		return ClientSpellPredictionHandler.nextId();
 	}
 
 	@Override
-	public Vec3 reconcilePredictedMotion(Vec3 authoritativeMotion) {
-		return ClientSpellPredictionHandler.reconcileMotion(authoritativeMotion);
+	public void undoPredictedLoopcasts() {
+		ClientSpellPredictionHandler.undoLoopcasts();
 	}
 
 	@Override
-	public void recordPredictedBlink(Vec3 offset) {
-		ClientSpellPredictionHandler.recordBlink(offset);
+	public void recordPredictedMotion(long predictionId, Vec3 motion) {
+		ClientSpellPredictionHandler.recordMotion(predictionId, motion);
 	}
 
 	@Override
-	public Vec3 reconcilePredictedBlink(Vec3 authoritativeOffset) {
-		return ClientSpellPredictionHandler.reconcileBlink(authoritativeOffset);
+	public Vec3 reconcilePredictedMotion(long predictionId, Vec3 authoritativeMotion) {
+		return ClientSpellPredictionHandler.reconcileMotion(predictionId, authoritativeMotion);
+	}
+
+	@Override
+	public void recordPredictedBlink(long predictionId, Vec3 offset) {
+		ClientSpellPredictionHandler.recordBlink(predictionId, offset);
+	}
+
+	@Override
+	public Vec3 reconcilePredictedBlink(long predictionId, Vec3 authoritativeOffset) {
+		return ClientSpellPredictionHandler.reconcileBlink(predictionId, authoritativeOffset);
 	}
 
 	@Override

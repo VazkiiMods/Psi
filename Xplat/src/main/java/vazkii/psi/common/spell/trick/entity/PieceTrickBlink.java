@@ -17,7 +17,8 @@ import vazkii.psi.api.spell.param.ParamEntity;
 import vazkii.psi.api.spell.param.ParamNumber;
 import vazkii.psi.api.spell.piece.PieceTrick;
 import vazkii.psi.common.client.PsiClientRuntime;
-import vazkii.psi.common.network.PsiNetwork;
+import vazkii.psi.common.core.handler.AdditiveMotionHandler;
+import vazkii.psi.common.core.handler.SpellPredictionIds;
 import vazkii.psi.common.network.message.MessageBlink;
 
 public class PieceTrickBlink extends PieceTrick implements IClientPredictable {
@@ -43,12 +44,17 @@ public class PieceTrickBlink extends PieceTrick implements IClientPredictable {
 		double offY = e.equals(context.caster) ? look.y * dist : Math.max(0, look.y * dist);
 		double offZ = look.z * dist;
 
-		e.setPos(e.getX() + offX, e.getY() + offY, e.getZ() + offZ);
 		boolean predictionEligible = e == context.caster && context.focalPoint == context.caster;
-		if(e.level().isClientSide && predictionEligible) {
-			PsiClientRuntime.recordPredictedBlink(new Vec3(offX, offY, offZ));
+		long predictionId = predictionEligible ? context.predictionId : SpellPredictionIds.NONE;
+		if(e.level().isClientSide && predictionId == SpellPredictionIds.NONE) {
+			return;
+		}
+
+		e.setPos(e.getX() + offX, e.getY() + offY, e.getZ() + offZ);
+		if(e.level().isClientSide) {
+			PsiClientRuntime.recordPredictedBlink(predictionId, new Vec3(offX, offY, offZ));
 		} else if(e instanceof ServerPlayer player) {
-			PsiNetwork.sendToPlayer(player, new MessageBlink(offX, offY, offZ, predictionEligible));
+			AdditiveMotionHandler.answerPrediction(player, predictionId, id -> new MessageBlink(offX, offY, offZ, id));
 		}
 	}
 
